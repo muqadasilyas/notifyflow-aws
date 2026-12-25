@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# AWS credentials
+.aws/
+
+# VS Code
+.vscode/
+
+# Testing
+.pytest_cache/
