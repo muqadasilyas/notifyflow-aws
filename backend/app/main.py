@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from app.schemas.event import NotificationEvent
 from app.services.router import route_event
-from app.services.storage import get_all_notifications
+from app.services.storage import (
+    get_all_notifications,
+    save_notification
+)
 from typing import Optional
 from app.models.notification import NotificationStatus
 
@@ -18,7 +21,11 @@ def receive_event(event: NotificationEvent):
 
     channels = route_event(event.eventType)
 
-    results = process_notification(event, channels)
+    results = process_notification(
+    event,
+    channels,
+    save_notification
+)
 
     return {
         "message": "Event processed successfully",

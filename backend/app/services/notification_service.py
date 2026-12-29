@@ -3,7 +3,6 @@ from app.models.notification import (
     Notification,
     NotificationStatus
 )
-from app.services.storage import save_notification
 
 MAX_RETRIES = 3
 
@@ -11,7 +10,7 @@ MAX_RETRIES = 3
 def simulate_delivery(notification, attempt):
     """
     Temporary delivery simulation.
-    [FAIL] in the message simulates permanent failure.
+    [FAIL] simulates permanent failure.
     [RETRY] simulates two temporary failures.
     """
     if "[FAIL]" in notification.message:
@@ -23,11 +22,10 @@ def simulate_delivery(notification, attempt):
     return True
 
 
-def process_notification(event, channels):
+def process_notification(event, channels, save_function):
     results = []
 
     for channel in channels:
-
         notification = Notification(
             userId=event.userId,
             channel=channel,
@@ -37,7 +35,6 @@ def process_notification(event, channels):
         notification.status = NotificationStatus.PROCESSING
 
         for attempt in range(1, MAX_RETRIES + 1):
-
             success = simulate_delivery(notification, attempt)
 
             if success:
@@ -49,7 +46,7 @@ def process_notification(event, channels):
             else:
                 notification.status = NotificationStatus.FAILED
 
-        save_notification(notification)
+        save_function(notification)
         results.append(notification)
 
     return results
